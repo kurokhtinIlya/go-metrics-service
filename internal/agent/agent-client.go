@@ -133,6 +133,7 @@ func (ac *agentClient) send(metric models.Metrics) {
 	if err != nil {
 		log.Printf("Error when sending metrics type: %s", metric.MType)
 	}
+	log.Print(endpoint)
 	request, err := http.NewRequest(http.MethodPost, endpoint, nil)
 	if err != nil {
 		log.Printf("Error when sending metrics type: %s", metric.MType)
