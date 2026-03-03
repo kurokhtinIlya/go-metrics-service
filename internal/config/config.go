@@ -9,6 +9,6 @@ type Agent struct {
 }
 
 type Server struct {
-	Url  string `json:"url" default:"http://localhost:8080"`
+	URL  string `json:"url" default:"http://localhost:8080"`
 	Port int    `json:"port" default:"8080"`
 }

@@ -54,7 +54,7 @@ func New(config config.Agent, serverConfig config.Server) agentClient {
 
 	flusherCtx, cancel := context.WithCancel(context.Background())
 	agentClient := agentClient{
-		serverHost:         serverConfig.Url,
+		serverHost:         serverConfig.URL,
 		client:             &http.Client{},
 		hardcodedStatsList: hardcodedStatsList,
 		memCache:           make(map[string]models.Metrics, len(hardcodedStatsList)),
@@ -146,7 +146,9 @@ func (ac *agentClient) send(metric models.Metrics) {
 	if response == nil || response.StatusCode != http.StatusOK {
 		log.Printf("Error when sending metrics type: %s", metric.MType)
 	}
-	response.Body.Close()
+	if response != nil {
+		response.Body.Close()
+	}
 }
 
 func (ac *agentClient) createPath(metric models.Metrics) (string, error) {
