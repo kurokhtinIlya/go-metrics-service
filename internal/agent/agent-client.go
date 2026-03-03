@@ -138,6 +138,8 @@ func (ac *agentClient) send(metric models.Metrics) {
 		log.Printf("Error when sending metrics type: %s", metric.MType)
 	}
 
+	request.Header.Set("Content-Type", "text/plain")
+
 	response, err := ac.client.Do(request)
 	if err != nil {
 		log.Printf("Error when sending metrics type: %s", metric.MType)
