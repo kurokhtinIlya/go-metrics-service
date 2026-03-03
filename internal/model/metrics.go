@@ -5,7 +5,9 @@ import (
 	"crypto/md5"
 	"encoding/gob"
 	"encoding/hex"
-	"strconv"
+
+	"github.com/kurokhtinIlya/go-metrics-service/pkg/domain"
+	"github.com/kurokhtinIlya/go-metrics-service/pkg/utils"
 )
 
 const (
@@ -31,15 +33,15 @@ func ToMetrics(id string, mType string, value string) (Metrics, error) {
 
 	switch mType {
 	case Counter:
-		delta, err := strconv.ParseInt(value, 10, 64)
+		delta, err := utils.StringToInt(value)
 		if err != nil {
-			return result, ErrBadRequest
+			return result, domain.ErrBadRequest
 		}
 		result.Delta = &delta
 	case Gauge:
-		val, err := strconv.ParseFloat(value, 64)
+		val, err := utils.StringToFloat(value)
 		if err != nil {
-			return result, ErrBadRequest
+			return result, domain.ErrBadRequest
 		}
 		result.Value = &val
 	}

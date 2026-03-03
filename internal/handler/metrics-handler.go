@@ -3,29 +3,34 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
+	"github.com/kurokhtinIlya/go-metrics-service/internal/config"
 	models "github.com/kurokhtinIlya/go-metrics-service/internal/model"
+	"github.com/kurokhtinIlya/go-metrics-service/pkg/domain"
 )
 
 type metricsHandler struct {
 	service metricsService
+	config  config.Server
 }
 
-func New(service metricsService) metricsHandler {
+func New(service metricsService, config config.Server) metricsHandler {
 	return metricsHandler{
 		service: service,
+		config:  config,
 	}
 }
 
 func (mh *metricsHandler) Handle() error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/update/{type}/{ID}/{value}", mh.update)
-	return http.ListenAndServe(`:8080`, mux)
+	return http.ListenAndServe(":"+strconv.Itoa(mh.config.Port), mux)
 }
 
 func (mh *metricsHandler) update(res http.ResponseWriter, req *http.Request) {
 	if req.Method != http.MethodPost {
-		returnError(res, models.ErrMethodNotAllowed)
+		returnError(res, domain.ErrMethodNotAllowed)
 	}
 	mType := req.PathValue("type")
 	ID := req.PathValue("ID")
@@ -46,11 +51,11 @@ func (mh *metricsHandler) update(res http.ResponseWriter, req *http.Request) {
 }
 
 func returnError(res http.ResponseWriter, err error) {
-	if errors.Is(err, models.ErrBadRequest) {
+	if errors.Is(err, domain.ErrBadRequest) {
 		res.WriteHeader(http.StatusBadRequest)
-	} else if errors.Is(err, models.ErrNotFound) {
+	} else if errors.Is(err, domain.ErrNotFound) {
 		res.WriteHeader(http.StatusNotFound)
-	} else if errors.Is(err, models.ErrMethodNotAllowed) {
+	} else if errors.Is(err, domain.ErrMethodNotAllowed) {
 		res.WriteHeader(http.StatusMethodNotAllowed)
 	} else {
 		res.WriteHeader(http.StatusInternalServerError)

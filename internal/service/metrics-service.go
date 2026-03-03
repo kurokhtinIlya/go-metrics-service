@@ -2,6 +2,7 @@ package service
 
 import (
 	models "github.com/kurokhtinIlya/go-metrics-service/internal/model"
+	"github.com/kurokhtinIlya/go-metrics-service/pkg/domain"
 )
 
 type metricsService struct {
@@ -16,7 +17,7 @@ func New(repo metricsRepository) metricsService {
 
 func (mc *metricsService) Save(metric models.Metrics) error {
 	if metric.MType == "" {
-		return models.ErrNotFound
+		return domain.ErrNotFound
 	}
 	switch metric.MType {
 	case models.Gauge:
@@ -24,7 +25,7 @@ func (mc *metricsService) Save(metric models.Metrics) error {
 	case models.Counter:
 		mc.saveCounter(&metric, mc.repo.GetMetric(metric))
 	default:
-		return models.ErrBadRequest
+		return domain.ErrBadRequest
 	}
 	return nil
 }
