@@ -146,6 +146,7 @@ func (ac *agentClient) send(metric models.Metrics) {
 	if response == nil || response.StatusCode != http.StatusOK {
 		log.Printf("Error when sending metrics type: %s", metric.MType)
 	}
+	response.Body.Close()
 }
 
 func (ac *agentClient) createPath(metric models.Metrics) (string, error) {
