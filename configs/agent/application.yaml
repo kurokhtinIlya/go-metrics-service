@@ -1,0 +1,7 @@
+agent:
+  port: 8081
+  update-metrics-timer: 2s
+  send-metrics-timer: 10s
+
+server:
+  url: http://localhost:8080
