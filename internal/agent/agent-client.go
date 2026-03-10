@@ -95,7 +95,6 @@ func (ac *agentClient) updateMemStats() {
 	if err != nil {
 		log.Printf("Error when creating metric %s with val 0", pollCount)
 	}
-	ac.memCache[pollMetric.Hash] = pollMetric
 	for key, mType := range ac.hardcodedStatsList {
 		if key == pollCount {
 			continue
@@ -119,6 +118,7 @@ func (ac *agentClient) updateMemStats() {
 		delta := *pollMetric.Delta + 1
 		pollMetric.Delta = &delta
 	}
+	ac.memCache[pollMetric.Hash] = pollMetric
 }
 
 func (ac *agentClient) initialSend() {
@@ -131,23 +131,22 @@ func (ac *agentClient) initialSend() {
 func (ac *agentClient) send(metric models.Metrics) {
 	endpoint, err := ac.createPath(metric)
 	if err != nil {
-		log.Printf("Error when sending metrics type: %s", metric.MType)
+		log.Printf("Error when sending metrics type: %s, id: %s", metric.MType, metric.ID)
 	}
-	log.Print(endpoint)
 	request, err := http.NewRequest(http.MethodPost, endpoint, nil)
 	if err != nil {
-		log.Printf("Error when sending metrics type: %s", metric.MType)
+		log.Printf("Error when sending metrics type: %s, id: %s", metric.MType, metric.ID)
 	}
 
 	request.Header.Set("Content-Type", "text/plain")
 
 	response, err := ac.client.Do(request)
 	if err != nil {
-		log.Printf("Error when sending metrics type: %s", metric.MType)
+		log.Printf("Error when sending metrics type: %s, id: %s", metric.MType, metric.ID)
 	}
 
 	if response == nil || response.StatusCode != http.StatusOK {
-		log.Printf("Error when sending metrics type: %s", metric.MType)
+		log.Printf("Error when sending metrics type: %s, id: %s", metric.MType, metric.ID)
 	}
 	if response != nil {
 		response.Body.Close()
@@ -175,6 +174,4 @@ func getMetric(name string) reflect.Value {
 func (ac *agentClient) Close() {
 	log.Print("Stopping agent client")
 	ac.cancelFn()
-
-	ac.initialSend()
 }

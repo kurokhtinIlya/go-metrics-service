@@ -1,6 +1,10 @@
 package utils
 
 import (
+	"bytes"
+	"crypto/md5"
+	"encoding/gob"
+	"encoding/hex"
 	"fmt"
 	"reflect"
 	"strconv"
@@ -65,4 +69,24 @@ func ReflectToUInt32(value reflect.Value) *uint32 {
 		return &val
 	}
 	return nil
+}
+
+func GetFloatPointer(val int64) *float64 {
+	result := float64(val)
+	return &result
+}
+
+func GetIntPointer(val int64) *int64 {
+	return &val
+}
+
+func CalculateHash(id, mType string) string {
+	var buffer bytes.Buffer
+	encoder := gob.NewEncoder(&buffer)
+	encoder.Encode(id + mType)
+
+	md5Hash := md5.Sum(buffer.Bytes())
+
+	hexedMD5Hash := hex.EncodeToString(md5Hash[:])
+	return hexedMD5Hash
 }

@@ -36,18 +36,21 @@ func (mh *metricsHandler) update(res http.ResponseWriter, req *http.Request) {
 	ID := req.PathValue("ID")
 	value := req.PathValue("value")
 
+	res.Header().Add("Content-Type", "text/plain")
 	metric, err := models.ToMetrics(ID, mType, value)
 	if err != nil {
 		returnError(res, err)
+		return
 	}
 
 	err = mh.service.Save(metric)
 	if err != nil {
 		returnError(res, err)
+		return
 	} else {
 		res.WriteHeader(http.StatusOK)
 	}
-	_, _ = res.Write([]byte(""))
+	_, _ = res.Write([]byte("{}"))
 }
 
 func returnError(res http.ResponseWriter, err error) {
@@ -60,5 +63,5 @@ func returnError(res http.ResponseWriter, err error) {
 	} else {
 		res.WriteHeader(http.StatusInternalServerError)
 	}
-	_, _ = res.Write([]byte(""))
+	_, _ = res.Write([]byte("{}"))
 }
